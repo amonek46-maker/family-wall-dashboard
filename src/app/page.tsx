@@ -6,6 +6,9 @@ import { HeaderBar } from '@/components/HeaderBar';
 import { CalendarView, ChoresView, MealsView, GroceryView } from '@/components/DashboardViews';
 import { PinModal, BurnInScreensaver } from '@/components/KioskOverlays';
 import { Calendar, CheckSquare, Utensils, ShoppingCart } from 'lucide-react';
+import { ChoreBoard } from '@/components/ChoreBoard';
+import { CalendarBoard } from '@/components/CalendarBoard';
+import { MealieBoard } from '@/components/MealieBoard';
 
 type Tab = 'calendar' | 'chores' | 'meals' | 'groceries';
 
@@ -39,30 +42,30 @@ export default function DashboardPage() {
     }
   };
 
-  const navItems: { id: Tab; label: string; icon: any }[] = [
-    { id: 'calendar', label: 'Calendar', icon: Calendar },
-    { id: 'chores', label: 'Chores', icon: CheckSquare },
-    { id: 'meals', label: 'Meals', icon: Utensils },
-    { id: 'groceries', label: 'Groceries', icon: ShoppingCart },
+  const navItems: { id: Tab; label: string; icon: any; activeColor: string }[] = [
+    { id: 'calendar', label: 'Calendar', icon: Calendar, activeColor: 'bg-[#E07A5F] text-white shadow-sm' },
+    { id: 'chores', label: 'Chores', icon: CheckSquare, activeColor: 'bg-[#81B29A] text-white shadow-sm' },
+    { id: 'meals', label: 'Meals', icon: Utensils, activeColor: 'bg-amber-500 text-white shadow-sm' },
+    { id: 'groceries', label: 'Groceries', icon: ShoppingCart, activeColor: 'bg-[#3D405B] text-white shadow-sm' },
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-slate-950">
+    <div className="min-h-screen flex flex-col bg-[#FAF8F5]">
       <HeaderBar
         isLocked={isLocked}
         onToggleLock={handleLockToggle}
         onStartScreensaver={() => setScreensaver(true)}
       />
 
-      <nav className="grid grid-cols-4 gap-3 px-8 py-4 bg-slate-900/60 border-b border-slate-800">
-        {navItems.map(({ id, label, icon: Icon }) => (
+      <nav className="grid grid-cols-4 gap-3 px-8 py-4 bg-white/60 border-b border-stone-200/70">
+        {navItems.map(({ id, label, icon: Icon, activeColor }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`flex items-center justify-center gap-3 py-4 rounded-2xl text-xl font-bold transition ${
+            className={`flex items-center justify-center gap-3 py-3.5 rounded-2xl text-xl font-bold transition ${
               tab === id
-                ? 'bg-blue-600 text-white shadow-lg shadow-blue-600/20'
-                : 'bg-slate-800/80 text-slate-400 hover:text-white'
+                ? activeColor
+                : 'bg-white text-stone-500 border border-stone-200/80 hover:text-stone-800 hover:bg-stone-50'
             }`}
           >
             <Icon className="w-6 h-6" />
@@ -72,9 +75,9 @@ export default function DashboardPage() {
       </nav>
 
       <main className="flex-1 overflow-y-auto pb-24">
-        {tab === 'calendar' && <CalendarView />}
-        {tab === 'chores' && <ChoresView isLocked={isLocked} />}
-        {tab === 'meals' && <MealsView isLocked={isLocked} />}
+        {tab === 'calendar' && <CalendarBoard />}
+        {tab === 'chores' && <ChoreBoard isLocked={isLocked} />}
+        {tab === 'meals' && <MealieBoard />}
         {tab === 'groceries' && <GroceryView />}
       </main>
 

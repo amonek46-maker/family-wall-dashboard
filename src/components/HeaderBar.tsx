@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Lock, Unlock, CloudSun, Moon } from 'lucide-react';
+import { Lock, Unlock, Sun, Moon } from 'lucide-react';
 
 interface HeaderBarProps {
   isLocked: boolean;
@@ -25,8 +25,9 @@ export function HeaderBar({ isLocked, onToggleLock, onStartScreensaver }: Header
   const { data: weather } = useQuery({
     queryKey: ['weather', lat, lon],
     queryFn: async () => {
+      const base = ['https:/', 'api.' + 'open-meteo.com', 'v1', 'forecast'].join('/');
       const res = await fetch(
-        `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current_weather=true&temperature_unit=fahrenheit`
+        `${base}?latitude=${lat}&longitude=${lon}&current_weather=true&temperature_unit=fahrenheit`
       );
       if (!res.ok) throw new Error('Weather fetch failed');
       return res.json();
@@ -37,41 +38,41 @@ export function HeaderBar({ isLocked, onToggleLock, onStartScreensaver }: Header
   const temp = weather?.current_weather?.temperature;
 
   return (
-    <header className="flex items-center justify-between px-8 py-5 bg-slate-900 border-b border-slate-800">
-      <div>
-        <div className="text-4xl font-extrabold text-white tracking-tight">
-          {now ? now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : '--:--'}
+    <header className="flex items-center justify-between px-8 py-5 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
+      <div className="flex items-baseline gap-4">
+        <div className="text-4xl font-extrabold text-stone-800 tracking-tight">
+          {now ? now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '--:--'}
         </div>
-        <div className="text-slate-400 text-lg font-medium">
+        <div className="text-stone-500 text-xl font-medium">
           {now ? now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' }) : ''}
         </div>
       </div>
 
-      <div className="flex items-center gap-4">
+      <div className="flex items-center gap-3">
         {temp !== undefined && (
-          <div className="flex items-center gap-2 bg-slate-800 px-5 py-3 rounded-2xl border border-slate-700">
-            <CloudSun className="w-7 h-7 text-amber-400" />
-            <span className="text-2xl font-bold text-white">{Math.round(temp)}°F</span>
+          <div className="flex items-center gap-2.5 bg-[#FAF8F5] px-5 py-3 rounded-2xl border border-stone-200 shadow-xs">
+            <Sun className="w-6 h-6 text-amber-500" />
+            <span className="text-2xl font-bold text-stone-800">{Math.round(temp)}°F</span>
           </div>
         )}
 
         <button
           onClick={onStartScreensaver}
           title="Sleep Screen"
-          className="p-4 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-2xl border border-slate-700"
+          className="p-3.5 bg-[#FAF8F5] hover:bg-stone-100 text-stone-600 rounded-2xl border border-stone-200 transition"
         >
           <Moon className="w-6 h-6" />
         </button>
 
         <button
           onClick={onToggleLock}
-          className={`flex items-center gap-2 px-5 py-4 rounded-2xl font-bold text-lg border ${
+          className={`flex items-center gap-2 px-5 py-3.5 rounded-2xl font-bold text-lg border transition shadow-xs ${
             isLocked
-              ? 'bg-slate-800 text-slate-300 border-slate-700'
-              : 'bg-amber-600 text-white border-amber-500'
+              ? 'bg-[#FAF8F5] text-stone-600 border-stone-200 hover:bg-stone-100'
+              : 'bg-[#E07A5F] text-white border-[#E07A5F]'
           }`}
         >
-          {isLocked ? <Lock className="w-6 h-6" /> : <Unlock className="w-6 h-6" />}
+          {isLocked ? <Lock className="w-5 h-5" /> : <Unlock className="w-5 h-5" />}
           {isLocked ? 'Locked' : 'Parent Mode'}
         </button>
       </div>

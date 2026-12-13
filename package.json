@@ -9,6 +9,7 @@
     "lint": "eslint"
   },
   "dependencies": {
+    "@dnd-kit/core": "^6.3.1",
     "@supabase/ssr": "^0.12.7",
     "@supabase/supabase-js": "^2.120.0",
     "@tanstack/query-sync-storage-persister": "^5.108.7",
@@ -16,6 +17,7 @@
     "@tanstack/react-query-persist-client": "^5.108.7",
     "lucide-react": "^1.91.0",
     "next": "16.5.1",
+    "ourgroceries": "^1.0.0",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -15,6 +15,9 @@ export function useRealtimeSync() {
       .on('postgres_changes', { event: '*', schema: 'public', table: 'chores' }, () => {
         queryClient.invalidateQueries({ queryKey: ['chores'] });
       })
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chore_templates' }, () => {
+  queryClient.invalidateQueries({ queryKey: ['chore_templates'] });
+})
       .on('postgres_changes', { event: '*', schema: 'public', table: 'meals' }, () => {
         queryClient.invalidateQueries({ queryKey: ['meals'] });
       })
@@ -124,5 +127,51 @@ export function useToggleGrocery() {
       if (error) throw error;
     },
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['groceries'] }),
+  });
+}
+export function useChoreTemplates() {
+  return useQuery({
+    queryKey: ['chore_templates'],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('chore_templates')
+        .select('*')
+        .order('created_at', { ascending: true });
+      if (error) throw error;
+      return data;
+    },
+  });
+}
+
+export function useAddChoreTemplate() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (title: string) => {
+      const { error } = await supabase.from('chore_templates').insert({ title });
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['chore_templates'] }),
+  });
+}
+
+export function useReassignChore() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, assignee }: { id: string; assignee: string }) => {
+      const { error } = await supabase.from('chores').update({ assignee }).eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['chores'] }),
+  });
+}
+
+export function useDeleteChore() {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('chores').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['chores'] }),
   });
 }

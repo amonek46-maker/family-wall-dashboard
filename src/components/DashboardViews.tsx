@@ -6,9 +6,23 @@ import { createClient } from '@/lib/supabase/client';
 import {
   useChores, useToggleChore, useAddChore,
   useMeals, useUpdateMeal, useGroceries, useAddGrocery, useToggleGrocery
-} from '@/hooks/useDashboardData'
+} from '@/hooks/useDashboardData';
 import { TouchKeyboard } from './TouchKeyboard';
-import { CheckCircle2, Circle, Plus, Calendar as CalIcon, LogIn } from 'lucide-react';
+import { CheckCircle2, Circle, Plus, Calendar as CalIcon, LogIn, UtensilsCrossed } from 'lucide-react';
+
+const ASSIGNEE_BADGES: Record<string, string> = {
+  Kids: 'bg-sky-100 text-sky-800 border-sky-200',
+  Parents: 'bg-amber-100 text-amber-800 border-amber-200',
+  Everyone: 'bg-emerald-100 text-emerald-800 border-emerald-200',
+};
+
+const DAY_ACCENTS = [
+  'border-l-[#E07A5F]',
+  'border-l-[#81B29A]',
+  'border-l-[#3D405B]',
+  'border-l-[#F2CC8F]',
+  'border-l-sky-500',
+];
 
 export function CalendarView() {
   const supabase = createClient();
@@ -95,19 +109,19 @@ export function ChoresView({ isLocked }: { isLocked: boolean }) {
   return (
     <div className="p-6 max-w-4xl mx-auto">
       {!isLocked && (
-        <div className="flex gap-3 mb-6">
+        <div className="flex gap-3 mb-6 bg-white p-3 rounded-3xl border border-stone-200/80 shadow-xs">
           <input
             type="text"
             value={newTitle}
             onFocus={() => setKbOpen(true)}
             onChange={(e) => setNewTitle(e.target.value)}
-            placeholder="Tap to add a new chore..."
-            className="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 text-xl text-white"
+            placeholder="Tap to add a new family chore..."
+            className="flex-1 bg-[#FAF8F5] border border-stone-200 rounded-2xl px-5 py-3.5 text-xl text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#81B29A]"
           />
           <select
             value={assignee}
             onChange={(e) => setAssignee(e.target.value)}
-            className="bg-slate-800 border border-slate-700 rounded-2xl px-4 py-4 text-xl text-white"
+            className="bg-[#FAF8F5] border border-stone-200 rounded-2xl px-4 py-3.5 text-lg font-semibold text-stone-700"
           >
             <option>Kids</option>
             <option>Parents</option>
@@ -115,35 +129,38 @@ export function ChoresView({ isLocked }: { isLocked: boolean }) {
           </select>
           <button
             onClick={handleCreate}
-            className="px-6 bg-emerald-600 text-white rounded-2xl font-bold text-xl flex items-center gap-2"
+            className="px-6 bg-[#81B29A] hover:bg-[#71a189] text-white rounded-2xl font-bold text-lg flex items-center gap-2 shadow-xs transition"
           >
-            <Plus className="w-6 h-6" /> Add
+            <Plus className="w-5 h-5" /> Add
           </button>
         </div>
       )}
 
       <div className="space-y-3">
-        {chores.map((chore: any) => (
-          <button
-            key={chore.id}
-            onClick={() => toggleChore.mutate({ id: chore.id, completed: !chore.completed })}
-            className="w-full flex items-center justify-between bg-slate-800/90 hover:bg-slate-800 p-5 rounded-2xl border border-slate-700 text-left"
-          >
-            <div className="flex items-center gap-4">
-              {chore.completed ? (
-                <CheckCircle2 className="w-8 h-8 text-emerald-400 shrink-0" />
-              ) : (
-                <Circle className="w-8 h-8 text-slate-500 shrink-0" />
-              )}
-              <span className={`text-2xl font-medium ${chore.completed ? 'line-through text-slate-500' : 'text-white'}`}>
-                {chore.title}
+        {chores.map((chore: any) => {
+          const badgeStyle = ASSIGNEE_BADGES[chore.assignee] || 'bg-stone-100 text-stone-700 border-stone-200';
+          return (
+            <button
+              key={chore.id}
+              onClick={() => toggleChore.mutate({ id: chore.id, completed: !chore.completed })}
+              className="w-full flex items-center justify-between bg-white hover:bg-stone-50/90 p-5 rounded-3xl border border-stone-200/80 shadow-xs text-left transition"
+            >
+              <div className="flex items-center gap-4">
+                {chore.completed ? (
+                  <CheckCircle2 className="w-8 h-8 text-[#81B29A] shrink-0" />
+                ) : (
+                  <Circle className="w-8 h-8 text-stone-300 shrink-0" />
+                )}
+                <span className={`text-2xl font-semibold ${chore.completed ? 'line-through text-stone-400' : 'text-stone-800'}`}>
+                  {chore.title}
+                </span>
+              </div>
+              <span className={`px-4 py-1.5 border rounded-full text-sm font-bold ${badgeStyle}`}>
+                {chore.assignee}
               </span>
-            </div>
-            <span className="px-3 py-1 bg-slate-700 text-slate-300 rounded-xl text-sm font-semibold">
-              {chore.assignee}
-            </span>
-          </button>
-        ))}
+            </button>
+          );
+        })}
       </div>
 
       <TouchKeyboard
@@ -156,7 +173,6 @@ export function ChoresView({ isLocked }: { isLocked: boolean }) {
     </div>
   );
 }
-
 export function MealsView({ isLocked }: { isLocked: boolean }) {
   const { data: meals = [] } = useMeals();
   const updateMeal = useUpdateMeal();
@@ -171,38 +187,49 @@ export function MealsView({ isLocked }: { isLocked: boolean }) {
     setMealInput('');
   };
 
+  const todayName = new Date().toLocaleDateString([], { weekday: 'long' });
+
   return (
-    <div className="p-6">
+    <div className="p-6 max-w-6xl mx-auto">
       {!isLocked && (
-        <p className="text-slate-400 text-sm mb-4">Tap any day below to edit the dinner plan.</p>
+        <p className="text-stone-500 text-sm font-medium mb-4">
+          Parent Mode active: tap any day card below to update the dinner plan.
+        </p>
       )}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-        {meals.map((meal: any) => (
-          <button
-            key={meal.id}
-            type="button"
-            disabled={isLocked}
-            onClick={() => {
-              setEditingMeal({ id: meal.id, day: meal.day_of_week });
-              setMealInput(meal.meal_name);
-            }}
-            className={`text-left bg-slate-800/90 border border-slate-700 p-6 rounded-2xl transition ${
-              !isLocked ? 'hover:border-amber-500 active:bg-slate-800 cursor-pointer' : 'cursor-default'
-            }`}
-          >
-            <div className="flex justify-between items-center">
-              <span className="text-amber-400 font-bold uppercase tracking-wider text-sm">
-                {meal.day_of_week}
-              </span>
-              {!isLocked && (
-                <span className="text-xs text-slate-400 bg-slate-700/80 px-2 py-1 rounded-lg">
-                  Tap to edit
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {meals.map((meal: any) => {
+          const isToday = meal.day_of_week === todayName;
+          return (
+            <button
+              key={meal.id}
+              type="button"
+              disabled={isLocked}
+              onClick={() => {
+                setEditingMeal({ id: meal.id, day: meal.day_of_week });
+                setMealInput(meal.meal_name);
+              }}
+              className={`text-left p-6 rounded-3xl border transition shadow-xs flex flex-col justify-between min-h-[145px] ${
+                isToday
+                  ? 'bg-white border-[#E07A5F]/50 ring-2 ring-[#E07A5F]/15'
+                  : 'bg-white border-stone-200/80'
+              } ${!isLocked ? 'hover:border-[#E07A5F] cursor-pointer' : 'cursor-default'}`}
+            >
+              <div className="flex justify-between items-center w-full">
+                <span className={`font-extrabold uppercase tracking-wider text-sm ${isToday ? 'text-[#E07A5F]' : 'text-stone-400'}`}>
+                  {meal.day_of_week}
                 </span>
-              )}
-            </div>
-            <div className="text-white text-2xl font-bold mt-2">{meal.meal_name}</div>
-          </button>
-        ))}
+                {!isLocked ? (
+                  <span className="text-xs font-bold text-[#E07A5F] bg-[#E07A5F]/10 px-2.5 py-1 rounded-full">
+                    Edit
+                  </span>
+                ) : (
+                  <UtensilsCrossed className="w-4 h-4 text-stone-300" />
+                )}
+              </div>
+              <div className="text-stone-800 text-2xl font-bold mt-3 leading-snug">{meal.meal_name}</div>
+            </button>
+          );
+        })}
       </div>
 
       <TouchKeyboard
@@ -216,59 +243,164 @@ export function MealsView({ isLocked }: { isLocked: boolean }) {
   );
 }
 
-
 export function GroceryView() {
-  const { data: items = [] } = useGroceries();
-  const addGrocery = useAddGrocery();
-  const toggleGrocery = useToggleGrocery();
-
+  const [selectedListId, setSelectedListId] = useState<string>('');
   const [itemText, setItemText] = useState('');
   const [kbOpen, setKbOpen] = useState(false);
+  const [showCrossedOff, setShowCrossedOff] = useState(false);
 
-  const handleAdd = () => {
-    if (!itemText.trim()) return;
-    addGrocery.mutate(itemText.trim());
+  const { data, isPending, error, refetch } = useQuery({
+    queryKey: ['our-groceries', selectedListId],
+    refetchInterval: 1000 * 15,
+    queryFn: async () => {
+      const url = selectedListId
+        ? `/api/groceries?listId=${encodeURIComponent(selectedListId)}`
+        : '/api/groceries';
+      const res = await fetch(url);
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || 'Error loading OurGroceries');
+      return json;
+    },
+  });
+
+  const lists = data?.lists || [];
+  const activeList = data?.activeList;
+  const rawItems = data?.items || [];
+
+  const isChecked = (item: any) => Boolean(item.crossedOffAt || item.crossedOff === true);
+  const activeItems = rawItems.filter((item: any) => !isChecked(item));
+  const crossedOffItems = rawItems.filter((item: any) => isChecked(item));
+
+  const handleAdd = async () => {
+    if (!itemText.trim() || !activeList?.id) return;
+    const value = itemText.trim();
     setItemText('');
     setKbOpen(false);
+    await fetch('/api/groceries', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ listId: activeList.id, value }),
+    });
+    refetch();
   };
+
+  const handleToggle = async (item: any) => {
+    if (!activeList?.id) return;
+    await fetch('/api/groceries', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        listId: activeList.id,
+        itemId: item.id,
+        crossedOff: !isChecked(item),
+      }),
+    });
+    refetch();
+  };
+
+  if (isPending) {
+    return <div className="p-8 text-stone-500 text-xl font-medium">Syncing OurGroceries lists...</div>;
+  }
+
+  if (error) {
+    return (
+      <div className="p-8 max-w-xl mx-auto mt-8 bg-white rounded-3xl border border-rose-200 text-center">
+        <p className="text-rose-600 font-bold text-lg">{(error as Error).message}</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-6 max-w-4xl mx-auto">
-      <div className="flex gap-3 mb-6">
+      {/* Store List Switcher Pills */}
+      {lists.length > 1 && (
+        <div className="flex flex-wrap gap-2.5 mb-5">
+          {lists.map((list: any) => {
+            const isSelected = activeList?.id === list.id;
+            return (
+              <button
+                key={list.id}
+                onClick={() => setSelectedListId(list.id)}
+                className={`px-5 py-2.5 rounded-full text-base font-bold transition ${
+                  isSelected
+                    ? 'bg-[#3D405B] text-white shadow-xs'
+                    : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
+                }`}
+              >
+                {list.name}
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {/* Add Item Bar */}
+      <div className="flex gap-3 mb-6 bg-white p-3 rounded-3xl border border-stone-200/80 shadow-xs">
         <input
           type="text"
           value={itemText}
           onFocus={() => setKbOpen(true)}
           onChange={(e) => setItemText(e.target.value)}
-          placeholder="Tap to add grocery item..."
-          className="flex-1 bg-slate-800 border border-slate-700 rounded-2xl px-5 py-4 text-xl text-white"
+          placeholder={`Add to ${activeList?.name || 'Groceries'}...`}
+          className="flex-1 bg-[#FAF8F5] border border-stone-200 rounded-2xl px-5 py-3.5 text-xl text-stone-800 placeholder:text-stone-400 focus:outline-none focus:border-[#3D405B]"
         />
         <button
           onClick={handleAdd}
-          className="px-6 bg-blue-600 text-white rounded-2xl font-bold text-xl flex items-center gap-2"
+          className="px-6 bg-[#3D405B] hover:bg-[#32354c] text-white rounded-2xl font-bold text-lg flex items-center gap-2 shadow-xs transition"
         >
-          <Plus className="w-6 h-6" /> Add
+          <Plus className="w-5 h-5" /> Add
         </button>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-        {items.map((item: any) => (
+      {/* Active Items */}
+      {activeItems.length === 0 ? (
+        <p className="text-stone-400 text-lg text-center py-6">No active items on {activeList?.name}.</p>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {activeItems.map((item: any) => (
+            <button
+              key={item.id}
+              onClick={() => handleToggle(item)}
+              className="flex items-center gap-4 bg-white hover:bg-stone-50/90 p-4 rounded-2xl border border-stone-200/80 shadow-xs text-left transition"
+            >
+              <Circle className="w-7 h-7 text-stone-300 shrink-0" />
+              <span className="text-xl font-medium text-stone-800">{item.value}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* Crossed-Off Items */}
+      {crossedOffItems.length > 0 && (
+  <div className="mt-8 border-t border-stone-200/80 pt-5">
+    <button
+      type="button"
+      onClick={() => setShowCrossedOff(!showCrossedOff)}
+      className="flex items-center justify-between w-full px-5 py-3.5 bg-white hover:bg-stone-50 rounded-2xl border border-stone-200/80 text-stone-600 font-bold text-base shadow-xs transition"
+    >
+      <span>Crossed Off History ({crossedOffItems.length})</span>
+      <span className="text-sm text-[#3D405B]">
+        {showCrossedOff ? 'Hide ▲' : 'Show ▼'}
+      </span>
+    </button>
+
+    {showCrossedOff && (
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 opacity-80">
+        {crossedOffItems.map((item: any) => (
           <button
             key={item.id}
-            onClick={() => toggleGrocery.mutate({ id: item.id, checked: !item.checked })}
-            className="flex items-center gap-4 bg-slate-800/90 p-4 rounded-2xl border border-slate-700 text-left"
+            onClick={() => handleToggle(item)}
+            className="flex items-center gap-4 bg-white/70 p-4 rounded-2xl border border-stone-200/60 text-left transition"
           >
-            {item.checked ? (
-              <CheckCircle2 className="w-7 h-7 text-emerald-400 shrink-0" />
-            ) : (
-              <Circle className="w-7 h-7 text-slate-500 shrink-0" />
-            )}
-            <span className={`text-xl ${item.checked ? 'line-through text-slate-500' : 'text-white'}`}>
-              {item.item_name}
-            </span>
+            <CheckCircle2 className="w-7 h-7 text-[#81B29A] shrink-0" />
+            <span className="text-xl font-medium line-through text-stone-400">{item.value}</span>
           </button>
         ))}
       </div>
+    )}
+  </div>
+)}
+
 
       <TouchKeyboard
         visible={kbOpen}
