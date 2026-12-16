@@ -51,7 +51,7 @@ function DraggableTemplate({ template, disabled }: { template: any; disabled: bo
       } ${disabled ? 'opacity-60' : 'cursor-grab active:cursor-grabbing hover:border-[#81B29A]'}`}
     >
       <GripVertical className="w-5 h-5 text-stone-400 shrink-0" />
-      <span className="text-lg font-semibold text-stone-700 leading-snug">{template.title}</span>
+      <span className="text-xl font-semibold text-stone-700 leading-snug">{template.title}</span>
     </div>
   );
 }
@@ -98,7 +98,7 @@ function DraggableChoreCard({
             <Circle className="w-7 h-7 text-stone-300 shrink-0" />
           )}
           <span
-  className={`text-base font-semibold leading-snug break-words ${
+  className={`text-xl font-semibold leading-snug break-words ${
     chore.completed ? 'line-through text-stone-400' : 'text-stone-800'
   }`}
 >
@@ -144,7 +144,7 @@ function AssigneeColumn({
         isOver ? 'border-[#81B29A] ring-4 ring-[#81B29A]/20 bg-emerald-50/20' : 'border-stone-200/80 shadow-xs'
       }`}
     >
-      <div className={`px-4 py-2.5 rounded-2xl border font-extrabold text-lg flex justify-between items-center ${col.headerBg}`}>
+      <div className={`px-4 py-2.5 rounded-2xl border font-extrabold text-xl flex justify-between items-center ${col.headerBg}`}>
         <span>{col.title}</span>
         <span className="text-sm opacity-80">{chores.length}</span>
       </div>
@@ -212,11 +212,11 @@ export function ChoreBoard({ isLocked }: { isLocked: boolean }) {
 
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd}>
-      <div className="p-6 max-w-7xl mx-auto">
+      <div className="w-full px-4 py-4">
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
           {/* Left Panel: Master Chore Bank */}
           <div className="bg-white rounded-3xl p-4 border border-stone-200/80 shadow-xs flex flex-col gap-3">
-            <div className="px-4 py-2.5 rounded-2xl bg-stone-100 text-stone-800 border border-stone-200 font-extrabold text-lg">
+            <div className="px-4 py-2.5 rounded-2xl bg-stone-100 text-stone-800 border border-stone-200 font-extrabold text-xl">
               Chore Bank
             </div>
 

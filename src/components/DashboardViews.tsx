@@ -107,7 +107,7 @@ export function ChoresView({ isLocked }: { isLocked: boolean }) {
   };
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="w-full px-4 py-4">
       {!isLocked && (
         <div className="flex gap-3 mb-6 bg-white p-3 rounded-3xl border border-stone-200/80 shadow-xs">
           <input
@@ -121,7 +121,7 @@ export function ChoresView({ isLocked }: { isLocked: boolean }) {
           <select
             value={assignee}
             onChange={(e) => setAssignee(e.target.value)}
-            className="bg-[#FAF8F5] border border-stone-200 rounded-2xl px-4 py-3.5 text-lg font-semibold text-stone-700"
+            className="bg-[#FAF8F5] border border-stone-200 rounded-2xl px-4 py-3.5 text-2xl font-semibold text-stone-700"
           >
             <option>Kids</option>
             <option>Parents</option>
@@ -129,7 +129,7 @@ export function ChoresView({ isLocked }: { isLocked: boolean }) {
           </select>
           <button
             onClick={handleCreate}
-            className="px-6 bg-[#81B29A] hover:bg-[#71a189] text-white rounded-2xl font-bold text-lg flex items-center gap-2 shadow-xs transition"
+            className="px-6 bg-[#81B29A] hover:bg-[#71a189] text-white rounded-2xl font-bold text-2xl flex items-center gap-2 shadow-xs transition"
           >
             <Plus className="w-5 h-5" /> Add
           </button>
@@ -305,13 +305,13 @@ export function GroceryView() {
   if (error) {
     return (
       <div className="p-8 max-w-xl mx-auto mt-8 bg-white rounded-3xl border border-rose-200 text-center">
-        <p className="text-rose-600 font-bold text-lg">{(error as Error).message}</p>
+        <p className="text-rose-600 font-bold text-2xl">{(error as Error).message}</p>
       </div>
     );
   }
 
   return (
-    <div className="p-6 max-w-4xl mx-auto">
+    <div className="w-full px-4 py-4">
       {/* Store List Switcher Pills */}
       {lists.length > 1 && (
         <div className="flex flex-wrap gap-2.5 mb-5">
@@ -321,7 +321,7 @@ export function GroceryView() {
               <button
                 key={list.id}
                 onClick={() => setSelectedListId(list.id)}
-                className={`px-5 py-2.5 rounded-full text-base font-bold transition ${
+                className={`px-5 py-2.5 rounded-full text-2xl font-bold transition ${
                   isSelected
                     ? 'bg-[#3D405B] text-white shadow-xs'
                     : 'bg-white text-stone-600 border border-stone-200 hover:bg-stone-50'
@@ -346,7 +346,7 @@ export function GroceryView() {
         />
         <button
           onClick={handleAdd}
-          className="px-6 bg-[#3D405B] hover:bg-[#32354c] text-white rounded-2xl font-bold text-lg flex items-center gap-2 shadow-xs transition"
+          className="px-6 bg-[#3D405B] hover:bg-[#32354c] text-white rounded-2xl font-bold text-2xl flex items-center gap-2 shadow-xs transition"
         >
           <Plus className="w-5 h-5" /> Add
         </button>
@@ -354,9 +354,9 @@ export function GroceryView() {
 
       {/* Active Items */}
       {activeItems.length === 0 ? (
-        <p className="text-stone-400 text-lg text-center py-6">No active items on {activeList?.name}.</p>
+        <p className="text-stone-400 text-2xl text-center py-6">No active items on {activeList?.name}.</p>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
           {activeItems.map((item: any) => (
             <button
               key={item.id}
@@ -364,7 +364,7 @@ export function GroceryView() {
               className="flex items-center gap-4 bg-white hover:bg-stone-50/90 p-4 rounded-2xl border border-stone-200/80 shadow-xs text-left transition"
             >
               <Circle className="w-7 h-7 text-stone-300 shrink-0" />
-              <span className="text-xl font-medium text-stone-800">{item.value}</span>
+              <span className="text-2xl font-medium text-stone-800">{item.value}</span>
             </button>
           ))}
         </div>
@@ -376,7 +376,7 @@ export function GroceryView() {
     <button
       type="button"
       onClick={() => setShowCrossedOff(!showCrossedOff)}
-      className="flex items-center justify-between w-full px-5 py-3.5 bg-white hover:bg-stone-50 rounded-2xl border border-stone-200/80 text-stone-600 font-bold text-base shadow-xs transition"
+      className="flex items-center justify-between w-full px-5 py-3.5 bg-white hover:bg-stone-50 rounded-2xl border border-stone-200/80 text-stone-600 font-bold text-2xl shadow-xs transition"
     >
       <span>Crossed Off History ({crossedOffItems.length})</span>
       <span className="text-sm text-[#3D405B]">
@@ -385,7 +385,7 @@ export function GroceryView() {
     </button>
 
     {showCrossedOff && (
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mt-3 opacity-80">
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mt-3 opacity-80">
         {crossedOffItems.map((item: any) => (
           <button
             key={item.id}

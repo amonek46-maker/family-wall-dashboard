@@ -172,7 +172,7 @@ export function CalendarBoard() {
       : `Week of ${daysToRender[0].toLocaleDateString([], { month: 'short', day: 'numeric' })}`;
 
   return (
-    <div className="p-6 max-w-7xl mx-auto flex flex-col gap-4">
+    <div className="w-full px-4 py-4 flex flex-col gap-3">
       <div className="flex flex-wrap items-center justify-between gap-4 bg-white px-5 py-3.5 rounded-3xl border border-stone-200/80 shadow-xs">
         <div className="flex items-center gap-2">
           <button
@@ -216,10 +216,10 @@ export function CalendarBoard() {
         </div>
       </div>
 
-      <div className="bg-white rounded-3xl border border-stone-200/80 shadow-xs overflow-hidden">
-        <div className="grid grid-cols-7 border-b border-stone-200 bg-[#FAF8F5]">
+      <div className="bg-white rounded-3xl border border-stone-300 shadow-xs overflow-hidden">
+        <div className="grid grid-cols-7 border-b border-stone-300 bg-[#FAF8F5]">
           {WEEKDAYS.map((day) => (
-            <div key={day} className="py-3 text-center text-sm font-extrabold uppercase tracking-wider text-stone-500">
+            <div key={day} className="py-3 text-center text-xl font-extrabold uppercase tracking-wider text-stone-500">
               {day}
             </div>
           ))}
@@ -235,7 +235,7 @@ export function CalendarBoard() {
             return (
               <div
                 key={key}
-                className={`border-b border-r border-stone-100 p-2.5 flex flex-col gap-1.5 ${
+                className={`border-b border-r border-stone-400 p-2.5 flex flex-col gap-1.5 ${
                   viewMode === 'month' ? 'min-h-[125px]' : 'min-h-[440px]'
                 } ${!isCurrentMonth && viewMode === 'month' ? 'bg-stone-50/70' : 'bg-white'} ${
                   (idx + 1) % 7 === 0 ? 'border-r-0' : ''
@@ -243,7 +243,7 @@ export function CalendarBoard() {
               >
                 <div className="flex items-center justify-between">
                   <span
-                    className={`w-8 h-8 flex items-center justify-center rounded-full text-sm font-extrabold ${
+                    className={`w-8 h-8 flex items-center justify-center rounded-full text-xl font-extrabold ${
                       isToday
                         ? 'bg-[#E07A5F] text-white'
                         : isCurrentMonth || viewMode === 'week'
@@ -265,7 +265,9 @@ export function CalendarBoard() {
                     return (
                       <div
                         key={`${ev.id}-${key}`}
-                        className={`px-2 py-1 rounded-xl border-l-4 text-xs font-bold leading-snug ${ev.colorClass}`}
+                        className={`px-2.5 py-1.5 rounded-xl border-l-4 ${
+                        viewMode === 'week' ? 'text-base' : 'text-md'
+                        } font-bold leading-snug ${ev.colorClass}`}
                         title={`${ev.calendarName}: ${ev.summary}`}
                       >
                         {timeStr && <span className="opacity-75 mr-1">{timeStr}</span>}

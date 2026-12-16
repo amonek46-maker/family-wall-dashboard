@@ -103,7 +103,7 @@ export function MealieBoard() {
     return (
       <div className="p-8 max-w-xl mx-auto mt-8 bg-white rounded-3xl border border-rose-200 text-center">
         <p className="text-rose-600 font-bold text-lg">{(error as Error).message}</p>
-        <p className="text-stone-500 text-sm mt-2">
+        <p className="text-stone-500 text-xl mt-2">
           Confirm Mealie is running and MEALIE_URL / MEALIE_API_TOKEN are set in .env.local.
         </p>
       </div>
@@ -113,7 +113,7 @@ export function MealieBoard() {
   const todayName = new Date().toLocaleDateString([], { weekday: 'long' });
 
   return (
-    <div className="p-6 max-w-6xl mx-auto">
+    <div className="w-full px-4 py-4">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
         {DAYS.map((dayName) => {
           const isToday = dayName === todayName;
@@ -129,7 +129,7 @@ export function MealieBoard() {
               }`}
             >
               <div className="flex justify-between items-center pb-2 border-b border-stone-100">
-                <span className={`font-extrabold uppercase tracking-wider text-sm ${isToday ? 'text-[#E07A5F]' : 'text-stone-400'}`}>
+                <span className={`font-extrabold uppercase tracking-wider text-xl ${isToday ? 'text-[#E07A5F]' : 'text-stone-400'}`}>
                   {dayName}
                 </span>
                 <UtensilsCrossed className="w-4 h-4 text-stone-300" />
@@ -137,7 +137,7 @@ export function MealieBoard() {
 
               <div className="flex-1 flex flex-col justify-center gap-2.5 mt-3">
                 {dayMeals.length === 0 ? (
-                  <span className="text-stone-400 text-base italic">Nothing planned</span>
+                  <span className="text-stone-400 text-xl italic">Nothing planned</span>
                 ) : (
                   dayMeals.map((entry: any) => {
                     const recipe = entry.recipe;
@@ -161,9 +161,9 @@ export function MealieBoard() {
                             : 'bg-transparent'
                         }`}
                       >
-                        <div className="text-stone-800 text-xl font-bold leading-snug">{label}</div>
+                        <div className="text-stone-800 text-2xl font-bold leading-snug">{label}</div>
                         {hasRecipe && (
-                          <div className="flex items-center gap-1.5 text-xs font-bold text-[#E07A5F] mt-1.5">
+                          <div className="flex items-center gap-1.5 text-xl font-bold text-[#E07A5F] mt-1.5">
                             <BookOpen className="w-3.5 h-3.5" /> Tap for Recipe & Ingredients
                           </div>
                         )}
@@ -184,7 +184,7 @@ export function MealieBoard() {
               <div>
                 <h3 className="text-2xl font-extrabold text-stone-800">{recipeData?.name || selectedTitle}</h3>
                 {recipeData?.totalTime && (
-                  <div className="flex items-center gap-1.5 text-sm font-semibold text-stone-500 mt-1">
+                  <div className="flex items-center gap-1.5 text-xl font-semibold text-stone-500 mt-1">
                     <Clock className="w-4 h-4" /> Total Time: {recipeData.totalTime}
                   </div>
                 )}
@@ -203,7 +203,7 @@ export function MealieBoard() {
               ) : (
                 <>
                   <div>
-                    <h4 className="text-sm font-extrabold uppercase tracking-wider text-stone-400 mb-3">
+                    <h4 className="text-xl font-extrabold uppercase tracking-wider text-stone-400 mb-3">
                       Ingredients (Uncheck items you already have)
                     </h4>
                     <div className="space-y-2">
@@ -222,7 +222,7 @@ export function MealieBoard() {
                             ) : (
                               <Square className="w-6 h-6 text-stone-300 shrink-0 mt-0.5" />
                             )}
-                            <span className={`text-base font-medium ${isChecked ? 'text-stone-800' : 'text-stone-400 line-through'}`}>
+                            <span className={`text-lg font-medium ${isChecked ? 'text-stone-800' : 'text-stone-400 line-through'}`}>
                               {text}
                             </span>
                           </button>
@@ -232,13 +232,13 @@ export function MealieBoard() {
                   </div>
 
                   <div>
-                    <h4 className="text-sm font-extrabold uppercase tracking-wider text-stone-400 mb-3">
+                    <h4 className="text-xl font-extrabold uppercase tracking-wider text-stone-400 mb-3">
                       Instructions
                     </h4>
                     <ol className="space-y-4">
                       {(recipeData?.recipeInstructions || []).map((step: any, idx: number) => (
-                        <li key={idx} className="flex gap-3 text-stone-700 text-base leading-relaxed">
-                          <span className="w-7 h-7 rounded-full bg-[#E07A5F]/15 text-[#E07A5F] font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5">
+                        <li key={idx} className="flex gap-3 text-stone-700 text-lg leading-relaxed">
+                          <span className="w-7 h-7 rounded-full bg-[#E07A5F]/15 text-[#E07A5F] font-extrabold text-xl flex items-center justify-center shrink-0 mt-0.5">
                             {idx + 1}
                           </span>
                           <span>{step.text}</span>
@@ -252,16 +252,16 @@ export function MealieBoard() {
 
             <div className="px-7 py-4 border-t border-stone-200 bg-[#FAF8F5] flex flex-wrap items-center justify-between gap-3">
               {sentBanner ? (
-                <div className="text-emerald-700 font-bold text-base bg-emerald-100 px-4 py-2 rounded-xl">
+                <div className="text-emerald-700 font-bold text-lg bg-emerald-100 px-4 py-2 rounded-xl">
                   ✓ {sentBanner}
                 </div>
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold text-stone-600">Send to list:</span>
+                  <span className="text-xl font-bold text-stone-600">Send to list:</span>
                   <select
                     value={activeStoreId}
                     onChange={(e) => setTargetListId(e.target.value)}
-                    className="bg-white border border-stone-200 rounded-xl px-3.5 py-2 text-base font-bold text-stone-800"
+                    className="bg-white border border-stone-200 rounded-xl px-3.5 py-2 text-lg font-bold text-stone-800"
                   >
                     {groceryLists.map((list: any) => (
                       <option key={list.id} value={list.id}>
@@ -276,7 +276,7 @@ export function MealieBoard() {
                 type="button"
                 disabled={sending || !activeStoreId}
                 onClick={handleSendToOurGroceries}
-                className="px-6 py-3 bg-[#3D405B] hover:bg-[#2f3247] disabled:opacity-50 text-white rounded-2xl font-bold text-base flex items-center gap-2 shadow-xs transition"
+                className="px-6 py-3 bg-[#3D405B] hover:bg-[#2f3247] disabled:opacity-50 text-white rounded-2xl font-bold text-lg flex items-center gap-2 shadow-xs transition"
               >
                 <Send className="w-4 h-4" />
                 {sending ? 'Sending...' : 'Send Checked to OurGroceries'}

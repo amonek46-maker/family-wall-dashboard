@@ -57,12 +57,12 @@ export default function DashboardPage() {
         onStartScreensaver={() => setScreensaver(true)}
       />
 
-      <nav className="grid grid-cols-4 gap-3 px-8 py-4 bg-white/60 border-b border-stone-200/70">
+      <nav className="grid grid-cols-4 gap-3 px-4 py-3 bg-white/60 border-b border-stone-200/70">
         {navItems.map(({ id, label, icon: Icon, activeColor }) => (
           <button
             key={id}
             onClick={() => setTab(id)}
-            className={`flex items-center justify-center gap-3 py-3.5 rounded-2xl text-xl font-bold transition ${
+            className={`flex items-center justify-center gap-3 py-3.5 rounded-2xl text-2xl font-bold transition ${
               tab === id
                 ? activeColor
                 : 'bg-white text-stone-500 border border-stone-200/80 hover:text-stone-800 hover:bg-stone-50'

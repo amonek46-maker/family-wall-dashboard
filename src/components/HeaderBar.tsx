@@ -38,9 +38,9 @@ export function HeaderBar({ isLocked, onToggleLock, onStartScreensaver }: Header
   const temp = weather?.current_weather?.temperature;
 
   return (
-    <header className="flex items-center justify-between px-8 py-5 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
+    <header className="flex items-center justify-between px-5 py-4 bg-white/90 backdrop-blur-md border-b border-stone-200/80">
       <div className="flex items-baseline gap-4">
-        <div className="text-4xl font-extrabold text-stone-800 tracking-tight">
+        <div className="text-5xl font-extrabold text-stone-800 tracking-tight">
           {now ? now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '--:--'}
         </div>
         <div className="text-stone-500 text-xl font-medium">
