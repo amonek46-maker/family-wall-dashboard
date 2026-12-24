@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { createClient } from '@/lib/supabase/client';
-import { Calendar as CalIcon, ChevronLeft, ChevronRight, LogIn, Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, LogIn, Plus, X } from 'lucide-react';
 
 const CAL_COLORS = [
   'bg-rose-100 text-rose-900 border-l-[#E07A5F]',
@@ -30,6 +30,7 @@ type CalendarEvent = {
   end?: { dateTime?: string; date?: string };
   description?: string;
   location?: string;
+  calendarId?: string;
   calendarName: string;
   colorClass: string;
 };
@@ -126,51 +127,39 @@ export function CalendarBoard() {
   rangeStart.setDate(rangeStart.getDate() - rangeStart.getDay());
   const rangeEnd = new Date(cursorDate.getFullYear(), cursorDate.getMonth() + 1, 7);
 
-  const { data: calendarData, isPending, error: calendarError } = useQuery<CalendarData | null, Error>({
-    queryKey: ['google-calendar-all', cursorDate.getFullYear(), cursorDate.getMonth()],
+  const { data: calendarData, isPending, error: calendarError } = useQuery<CalendarData, Error>({
+    queryKey: ['google-calendar-v2', cursorDate.getFullYear(), cursorDate.getMonth()],
     staleTime: 0,
     queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.provider_token) return null;
+      const url = new URL('/api/calendar', window.location.origin);
+      url.searchParams.set('timeMin', rangeStart.toISOString());
+      url.searchParams.set('timeMax', rangeEnd.toISOString());
+      const response = await fetch(url, { cache: 'no-store' });
+      const result = (await response.json()) as {
+        calendars?: GoogleCalendar[];
+        events?: Omit<CalendarEvent, 'calendarName' | 'colorClass'>[];
+        error?: string;
+      };
+      if (!response.ok) throw new Error(result.error || 'Could not load Google Calendar.');
 
-      const headers = { Authorization: `Bearer ${session.provider_token}` };
-      const listUrl = 'https://www.googleapis.com/calendar/v3/users/me/calendarList';
-      const listRes = await fetch(listUrl, { headers });
-      if (!listRes.ok) {
-        throw new Error(`Could not load Google calendars (${listRes.status} ${listRes.statusText}).`);
-      }
-
-      const listJson = (await listRes.json()) as { items?: GoogleCalendar[] };
-      const calendars = listJson.items || [];
+      const calendars = result.calendars || [];
+      const rawEvents = result.events || [];
       const visibleCalendars = calendars.filter((calendar) => calendar.selected !== false);
-
-      const timeMin = encodeURIComponent(rangeStart.toISOString());
-      const timeMax = encodeURIComponent(rangeEnd.toISOString());
-
-      const allEvents: CalendarEvent[] = [];
-      await Promise.all(
-        visibleCalendars.map(async (calendar, idx) => {
-          const evUrl = `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(calendar.id)}/events`;
-          const res = await fetch(
-            `${evUrl}?timeMin=${timeMin}&timeMax=${timeMax}&singleEvents=true&orderBy=startTime&maxResults=100`,
-            { headers }
-          );
-          if (!res.ok) {
-            throw new Error(`Could not load events from ${calendar.summary || 'a calendar'} (${res.status} ${res.statusText}).`);
-          }
-          const json = (await res.json()) as {
-            items?: Omit<CalendarEvent, 'calendarName' | 'colorClass'>[];
-          };
-          (json.items || []).forEach((ev) => {
-            allEvents.push({
-              ...ev,
-              calendarName: calendar.summaryOverride || calendar.summary || 'Calendar',
-              colorClass: CAL_COLORS[idx % CAL_COLORS.length],
-            });
-          });
-        })
+      const calendarById = new Map(
+        visibleCalendars.map((calendar, index) => [
+          calendar.id,
+          { calendar, colorClass: CAL_COLORS[index % CAL_COLORS.length] },
+        ])
       );
-
+      const allEvents: CalendarEvent[] = rawEvents.map((event) => {
+        const calendar = event.calendarId ? calendarById.get(event.calendarId)?.calendar : undefined;
+        const colorClass = event.calendarId ? calendarById.get(event.calendarId)?.colorClass : undefined;
+        return {
+          ...event,
+          calendarName: calendar?.summaryOverride || calendar?.summary || 'Calendar',
+          colorClass: colorClass || CAL_COLORS[0],
+        };
+      });
       allEvents.sort((a, b) => {
         const aStart = a.start?.dateTime || a.start?.date;
         const bStart = b.start?.dateTime || b.start?.date;
@@ -204,10 +193,6 @@ export function CalendarBoard() {
 
   const createEvent = useMutation({
     mutationFn: async (eventForm: EventForm) => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.provider_token) {
-        throw new Error('Your Google session has expired. Reconnect Google and try again.');
-      }
       if (!eventForm.summary.trim()) throw new Error('Enter an event title.');
       if (!eventForm.calendarId) throw new Error('Choose a calendar you can edit.');
 
@@ -231,33 +216,24 @@ export function CalendarBoard() {
         end = { dateTime: endDateTime.toISOString() };
       }
 
-      const response = await fetch(
-        `https://www.googleapis.com/calendar/v3/calendars/${encodeURIComponent(eventForm.calendarId)}/events`,
-        {
-          method: 'POST',
-          headers: {
-            Authorization: `Bearer ${session.provider_token}`,
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify({
-            summary: eventForm.summary.trim(),
-            description: eventForm.description.trim() || undefined,
-            start,
-            end,
-          }),
-        }
-      );
+      const response = await fetch('/api/calendar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          calendarId: eventForm.calendarId,
+          summary: eventForm.summary.trim(),
+          description: eventForm.description.trim() || undefined,
+          start,
+          end,
+        }),
+      });
+      const result = await response.json();
       if (!response.ok) {
-        if (response.status === 401 || response.status === 403) {
-          throw new Error(
-            `Google denied event creation (${response.status}). Reconnect Google and grant calendar edit access, then try again.`
-          );
-        }
-        throw new Error(`Could not create the event (${response.status} ${response.statusText}).`);
+        throw new Error(result.error || 'Could not create the event.');
       }
     },
     onSuccess: async (_data, eventForm) => {
-      await queryClient.invalidateQueries({ queryKey: ['google-calendar-all'] });
+      await queryClient.invalidateQueries({ queryKey: ['google-calendar-v2'] });
       const eventDate = eventForm.allDay ? eventForm.eventDate : eventForm.start.slice(0, 10);
       setCursorDate(new Date(`${eventDate}T00:00:00`));
       setShowCreateEvent(false);
@@ -311,28 +287,23 @@ export function CalendarBoard() {
     );
   }
 
-  if (calendarData === null) {
+  if (!calendarData) {
     return (
-      <div className="flex flex-col items-center justify-center h-full gap-4 p-12 bg-white rounded-3xl border border-stone-200/80 shadow-sm max-w-lg mx-auto mt-10">
-        <div className="p-4 bg-[#FAF8F5] rounded-2xl">
-          <CalIcon className="w-12 h-12 text-[#E07A5F]" />
-        </div>
-        <h2 className="text-2xl font-bold text-stone-800 text-center">Connect Family Calendars</h2>
-        <p className="text-stone-500 text-center text-base">
-          Sign in with Google to sync your primary and shared family calendars.
-        </p>
+      <div className="flex flex-col items-center justify-center gap-4 p-12 bg-white rounded-3xl border border-stone-200/80 shadow-sm max-w-lg mx-auto mt-10">
+        <p className="text-stone-600 text-center">Calendar data is unavailable. Reconnect Google and try again.</p>
         <button
+          type="button"
           onClick={handleGoogleLogin}
-          className="mt-2 px-7 py-4 bg-[#E07A5F] hover:bg-[#d16a4f] text-white rounded-2xl text-lg font-bold flex items-center gap-3 shadow-sm transition"
+          className="px-6 py-3 bg-[#E07A5F] hover:bg-[#d16a4f] text-white rounded-2xl font-bold flex items-center gap-2"
         >
-          <LogIn className="w-5 h-5" /> Sign in with Google
+          <LogIn className="w-5 h-5" /> Reconnect Google
         </button>
         {oauthError && <p className="text-rose-700 text-center">{oauthError}</p>}
       </div>
     );
   }
 
-  const events = calendarData?.events || [];
+  const events = calendarData.events;
   const eventsByDay: Record<string, CalendarEvent[]> = {};
   events.forEach((ev) => {
     const raw = ev.start?.dateTime || ev.start?.date;

@@ -24,24 +24,32 @@ const DAY_ACCENTS = [
   'border-l-sky-500',
 ];
 
+type UpcomingCalendarEvent = {
+  id: string;
+  summary?: string;
+  start?: { dateTime?: string; date?: string };
+};
+
 export function CalendarView() {
   const supabase = createClient();
 
-  const { data: events, isPending } = useQuery({
+  const { data: events, isPending, error } = useQuery({
     queryKey: ['google-calendar'],
     staleTime: 0,
     queryFn: async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.provider_token) return null;
-
       const timeMin = new Date().toISOString();
-      const res = await fetch(
-        `https://www.googleapis.com/calendar/v3/calendars/primary/events?timeMin=${encodeURIComponent(timeMin)}&maxResults=12&singleEvents=true&orderBy=startTime`,
-        { headers: { Authorization: `Bearer ${session.provider_token}` } }
-      );
-      if (!res.ok) return [];
-      const json = await res.json();
-      return json.items || [];
+      const timeMax = new Date(Date.now() + 90 * 24 * 60 * 60 * 1000).toISOString();
+      const params = new URLSearchParams({ timeMin, timeMax });
+      const res = await fetch(`/api/calendar?${params}`);
+      const json = (await res.json()) as { events?: UpcomingCalendarEvent[]; error?: string };
+      if (!res.ok) throw new Error(json.error || 'Could not load Google Calendar.');
+      return (json.events || [])
+        .sort((a, b) => {
+          const aStart = a.start?.dateTime || (a.start?.date ? `${a.start.date}T00:00:00` : '');
+          const bStart = b.start?.dateTime || (b.start?.date ? `${b.start.date}T00:00:00` : '');
+          return new Date(aStart).getTime() - new Date(bStart).getTime();
+        })
+        .slice(0, 12);
     },
   });
 
@@ -49,7 +57,7 @@ export function CalendarView() {
     await supabase.auth.signInWithOAuth({
       provider: 'google',
       options: {
-        scopes: 'https://www.googleapis.com/auth/calendar.readonly',
+        scopes: 'https://www.googleapis.com/auth/calendar.readonly https://www.googleapis.com/auth/calendar.events',
         queryParams: { access_type: 'offline', prompt: 'consent' },
         redirectTo: `${window.location.origin}/auth/callback`,
       },
@@ -58,11 +66,11 @@ export function CalendarView() {
 
   if (isPending) return <div className="p-8 text-slate-400 text-xl">Loading schedule...</div>;
 
-  if (events === null) {
+  if (error || !events) {
     return (
       <div className="flex flex-col items-center justify-center h-full gap-4 p-8">
         <CalIcon className="w-16 h-16 text-blue-400" />
-        <h2 className="text-2xl font-bold text-white">Connect Family Google Calendar</h2>
+        <h2 className="text-2xl font-bold text-white">{error ? error.message : 'Connect Family Google Calendar'}</h2>
         <button
           onClick={handleGoogleLogin}
           className="px-6 py-4 bg-blue-600 hover:bg-blue-500 text-white rounded-2xl text-xl font-semibold flex items-center gap-3"
@@ -76,9 +84,17 @@ export function CalendarView() {
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 p-6">
       {events.length === 0 && <p className="text-slate-400 text-xl">No upcoming events found.</p>}
-      {events.map((ev: any) => {
+      {events.map((ev) => {
         const start = ev.start?.dateTime || ev.start?.date;
-        const formatted = start ? new Date(start).toLocaleString([], { weekday: 'short', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '';
+        const formatted = start
+          ? new Date(ev.start?.date ? `${start}T00:00:00` : start).toLocaleString([], {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric',
+              hour: ev.start?.date ? undefined : '2-digit',
+              minute: ev.start?.date ? undefined : '2-digit',
+            })
+          : '';
         return (
           <div key={ev.id} className="bg-slate-800/80 border border-slate-700 p-5 rounded-2xl">
             <div className="text-blue-400 font-semibold text-sm">{formatted}</div>
