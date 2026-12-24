@@ -75,16 +75,16 @@ export function PinModal({
 }
 
 export function BurnInScreensaver({ active, onWake }: { active: boolean; onWake: () => void }) {
-  const [pos, setPos] = useState({ top: '20%', left: '20%' });
-  const [timeStr, setTimeStr] = useState('');
+  const [currentDateTime, setCurrentDateTime] = useState({ date: '', time: '' });
 
   useEffect(() => {
     if (!active) return;
     const update = () => {
-      setTimeStr(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
-      const top = `${Math.floor(Math.random() * 65) + 10}%`;
-      const left = `${Math.floor(Math.random() * 60) + 10}%`;
-      setPos({ top, left });
+      const now = new Date();
+      setCurrentDateTime({
+        date: now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric', year: 'numeric' }),
+        time: now.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }),
+      });
     };
     update();
     const interval = setInterval(update, 15000);
@@ -96,14 +96,15 @@ export function BurnInScreensaver({ active, onWake }: { active: boolean; onWake:
   return (
     <div
       onClick={onWake}
-      className="fixed inset-0 z-50 bg-black cursor-none select-none"
+      className="fixed inset-0 z-50 bg-black bg-contain bg-no-repeat bg-center cursor-none select-none"
+      style={{
+        backgroundImage:
+          "linear-gradient(rgba(0, 0, 0, 0.3), rgba(0, 0, 0, 0.3)), url('/family-screensaver.jpg')",
+      }}
     >
-      <div
-        style={{ top: pos.top, left: pos.left }}
-        className="absolute transition-all duration-1000 text-slate-600"
-      >
-        <div className="text-6xl font-bold">{timeStr}</div>
-        <div className="text-lg mt-1">Tap anywhere to wake</div>
+      <div className="absolute bottom-8 right-8 text-right text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
+        <div className="text-5xl font-bold">{currentDateTime.time}</div>
+        <div className="mt-1 text-xl">{currentDateTime.date}</div>
       </div>
     </div>
   );

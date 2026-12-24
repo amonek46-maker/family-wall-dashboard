@@ -430,7 +430,7 @@ export function CalendarBoard() {
               <div
                 key={key}
                 className={`border-b border-r border-stone-400 p-2.5 flex flex-col gap-1.5 ${
-                  viewMode === 'month' ? 'min-h-[125px]' : 'min-h-[440px]'
+                  viewMode === 'month' ? 'min-h-[calc((100vh-220px)/5)]' : 'min-h-[calc(100vh-220px)]'
                 } ${!isCurrentMonth && viewMode === 'month' ? 'bg-stone-50/70' : 'bg-white'} ${
                   (idx + 1) % 7 === 0 ? 'border-r-0' : ''
                 }`}

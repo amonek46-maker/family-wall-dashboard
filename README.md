@@ -41,6 +41,10 @@ Before using calendar access:
 
 If Google access is later revoked or the refresh token expires, reconnect Google from the calendar view. The service-role key and Google client secret must remain server-only.
 
+## Screensaver image
+
+Place your picture at `public/family-screensaver.jpg`. The screensaver displays it as a full-screen background; replace that file to use a different picture. Use a landscape image for best results.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:
